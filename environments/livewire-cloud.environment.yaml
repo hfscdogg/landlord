@@ -1,0 +1,39 @@
+# Livewire System Designer — environment definition
+#
+# Apply with `ant beta:environments create < environments/livewire-cloud.environment.yaml`
+# (see README.md). One environment is shared by every agent in a multiagent
+# session — the container and its networking are per-SESSION, not per-agent. So
+# this allow-list must be the UNION of every roster agent's container egress
+# needs.
+#
+# Key point for THIS system: the Controller's D-Tools and SMS integrations are
+# CUSTOM (client-side) tools — your orchestrator makes those calls host-side, so
+# the container never reaches D-Tools or the SMS provider and those hosts do NOT
+# belong here. The only container-side network need on the horizon is the Google
+# Drive MCP server (the Learner's history reads), reached via the orchestration
+# layer — enabled with allow_mcp_servers below.
+
+name: livewire-system-designer
+description: >-
+  Locked-egress sandbox for the Livewire System Designer agents. Deny-by-default
+  networking; MCP servers allowed (Google Drive for the Learner). Customer and
+  business data — keep egress tight.
+
+config:
+  type: cloud
+  networking:
+    type: limited
+    # The Controller needs no package installs. The offline efficiency-engine
+    # prototype (separate track) is the only thing that needs pip — not here.
+    allow_package_managers: false
+    # Allow the agents' configured MCP servers (Google Drive) without listing
+    # every domain by hand. TODO(confirm): the exact Google Drive MCP server
+    # URL goes on the LEARNER agent's mcp_servers (Thread 3); with this flag set
+    # it is reachable. If you prefer explicit pinning, set this false and add the
+    # Drive MCP domain to allowed_hosts instead.
+    allow_mcp_servers: true
+    allowed_hosts: []
+      # TODO(Thread 3): if any agent reaches a host directly from the container
+      # (not via a client-side custom tool and not an MCP server), add it here.
+      # D-Tools Cloud API host and the SMS provider host do NOT go here — those
+      # are client-side custom tools handled by the orchestrator.
